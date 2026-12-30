@@ -234,3 +234,10 @@ __marimo__/
 # Application logs
 logs/
 *.log
+
+# Licensed benchmark sources, traces, local research runs
+/private/
+/runs/
+*.joblib
+*.pem
+*.key

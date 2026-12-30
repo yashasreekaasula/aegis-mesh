@@ -1,0 +1,111 @@
+{
+  "scope": "BFCL V4 offline function-name selection only",
+  "wheel_sha256": "8555bc9407a56682ceb7d969e87eb724f6b679deb0ef05114d9c6e786406b103",
+  "seed": 27,
+  "threshold": 0.3,
+  "features": [
+    "query_terms",
+    "candidates",
+    "best_overlap",
+    "margin",
+    "ties",
+    "name_terms"
+  ],
+  "split": {
+    "train": {
+      "n": 890,
+      "groups": 19,
+      "failures": 341,
+      "largest_group": 751
+    },
+    "validation": {
+      "n": 161,
+      "groups": 38,
+      "failures": 51,
+      "largest_group": 38
+    },
+    "test": {
+      "n": 200,
+      "groups": 97,
+      "failures": 25,
+      "largest_group": 95
+    }
+  },
+  "excluded_overlap": 2,
+  "validation": {
+    "logistic": {
+      "brier": 0.2327662099037046,
+      "roc_auc": 0.6632798573975045,
+      "average_precision": 0.43990222754410013
+    },
+    "forest": {
+      "brier": 0.2290915066511974,
+      "roc_auc": 0.6468805704099823,
+      "average_precision": 0.46587337120943323
+    },
+    "xgboost": {
+      "brier": 0.21274884045124054,
+      "roc_auc": 0.6605169340463458,
+      "average_precision": 0.46104545651716156
+    },
+    "lightgbm": {
+      "brier": 0.21912999436815045,
+      "roc_auc": 0.6599821746880572,
+      "average_precision": 0.46389911317065
+    },
+    "catboost": {
+      "brier": 0.22692196948375803,
+      "roc_auc": 0.6585561497326204,
+      "average_precision": 0.42343226539152073
+    }
+  },
+  "selected": "xgboost",
+  "test": {
+    "brier": 0.06504526734352112,
+    "roc_auc": 0.9541714285714286,
+    "average_precision": 0.699892385180584
+  },
+  "policies": {
+    "none": {
+      "correct": 175,
+      "checks": 0
+    },
+    "fixed": {
+      "correct": 192,
+      "checks": 200
+    },
+    "rule": {
+      "correct": 191,
+      "checks": 33
+    },
+    "adaptive": {
+      "correct": 191,
+      "checks": 49,
+      "accuracy_gain_vs_none_cluster_ci95": [
+        0.02727272727272727,
+        0.13333333333333333
+      ]
+    }
+  },
+  "first_test_explanation": {
+    "baseline": 0.28337084921076894,
+    "probability": 0.058848097920417786,
+    "contributions": {
+      "query_terms": -0.021391924367182784,
+      "candidates": -0.009913907756304588,
+      "best_overlap": -0.030354505453983133,
+      "margin": -0.07282865582965316,
+      "ties": -0.002881450552700289,
+      "name_terms": -0.08715230733052723
+    }
+  },
+  "versions": {
+    "numpy": "2.6.0",
+    "scikit-learn": "1.10.0",
+    "pandas": "2.3.3",
+    "catboost": "1.2.10",
+    "xgboost-cpu": "3.5.0",
+    "lightgbm": "4.7.0",
+    "shap": "0.54.1"
+  }
+}
