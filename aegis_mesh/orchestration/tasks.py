@@ -5,6 +5,7 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.errors import GraphRecursionError
 
 from aegis_mesh.core.config import get_settings
+from aegis_mesh.database.audit import journal
 from aegis_mesh.core.events import Run, traced
 from aegis_mesh.core.observability import track_execution
 from aegis_mesh.schemas.tasks import (
@@ -130,8 +131,8 @@ def run_task(
     task: Input, *, gateway: Gateway | None = None, sink=None, policy=None
 ) -> Response:
     limit = get_settings().max_workflow_steps
-    with track_execution() as execution_id:
-        run = Run(execution_id, sink)
+    with track_execution() as execution_id, journal(execution_id, sink) as save:
+        run = Run(execution_id, save)
         try:
             result = build(task, run, limit, gateway, policy).invoke(
                 {"memory": []}, config={"recursion_limit": limit + 1}

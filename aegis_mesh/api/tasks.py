@@ -59,3 +59,13 @@ def tasks(task: Task):
             "verification_failed": 409,
         }.get(str(exc), 422)
         raise HTTPException(code, str(exc)) from exc
+
+
+@router.get("/executions")
+def history():
+    from aegis_mesh.database.audit import recent
+
+    try:
+        return recent()
+    except Halt as exc:
+        raise HTTPException(503, "audit_unavailable") from exc
