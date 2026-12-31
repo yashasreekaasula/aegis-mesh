@@ -18,6 +18,12 @@ def verify(role, action, text, result, method):
                 "minimum": seq[0],
                 "maximum": seq[-1],
             }
+        elif action.tool == "retrieve_passages":
+            from aegis_mesh.tools.retrieval import validate_evidence
+
+            if not validate_evidence(text, action.arguments["query"], result):
+                raise Halt("verification_failed")
+            return
         elif action.tool == "find_lines":
             lines = text.splitlines()
             q = action.arguments["query"].strip().casefold()

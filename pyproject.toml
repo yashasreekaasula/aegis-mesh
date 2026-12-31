@@ -28,6 +28,9 @@ research = [
     "shap>=0.48,<1",
     "xgboost-cpu>=3,<4",
 ]
+retrieval = [
+    "qdrant-client>=1.13,<2",
+]
 
 [dependency-groups]
 dev = [

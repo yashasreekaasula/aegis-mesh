@@ -1,6 +1,8 @@
 """Pure, bounded operations on caller-provided data. No file, network or shell tools."""
 
 import json
+from importlib.util import find_spec
+from aegis_mesh.tools.retrieval import retrieve
 from collections.abc import Callable
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -77,6 +79,18 @@ class Tool:
 
 REGISTRY = MappingProxyType(
     {
+        **(
+            {
+                "retrieve_passages": Tool(
+                    "research",
+                    "Rank document passages by sparse word overlap and return exact start and end offsets",
+                    Query,
+                    retrieve,
+                )
+            }
+            if find_spec("qdrant_client")
+            else {}
+        ),
         "find_lines": Tool(
             "research",
             "Return first 8 lines containing query, case insensitive",

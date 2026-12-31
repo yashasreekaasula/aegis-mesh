@@ -18,7 +18,7 @@ jobs:
         run: |
           python3.12 -m venv "$RUNNER_TEMP/tools"
           "$RUNNER_TEMP/tools/bin/pip" install uv==0.13.15
-          "$RUNNER_TEMP/tools/bin/uv" sync --locked --extra ui --group dev
+          "$RUNNER_TEMP/tools/bin/uv" sync --locked --extra ui --extra retrieval --group dev
           .venv/bin/ruff check .
           .venv/bin/python -m pytest -q
       - name: Exercise the containers together
