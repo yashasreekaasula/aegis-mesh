@@ -1,3 +1,4 @@
+from threading import BoundedSemaphore
 from fastapi import APIRouter, HTTPException, Depends
 from fastapi.security import HTTPBearer
 from aegis_mesh.governance.access import authorize_http
@@ -39,8 +40,15 @@ def catalog():
     }
 
 
+# A paused synchronous run holds one worker. Leave capacity for operator
+# decisions and status requests, including during a burst of submissions.
+task_slots = BoundedSemaphore(12)
+
+
 @router.post("/tasks", response_model=Response)
 def tasks(task: Task):
+    if not task_slots.acquire(blocking=False):
+        raise HTTPException(429, "workflow_capacity", headers={"Retry-After": "3"})
     try:
         return run_task(task)
     except Halt as exc:
@@ -53,6 +61,8 @@ def tasks(task: Task):
             "verification_failed": 409,
         }.get(str(exc), 422)
         raise HTTPException(code, str(exc)) from exc
+    finally:
+        task_slots.release()
 
 
 @router.get("/executions")

@@ -131,3 +131,38 @@ def test_callback(monkeypatch):
     with pytest.raises(PermissionError):
         client.supervised_call("text_stats", calls.append, ["sensitive"])
     assert not calls
+
+
+def test_capacity_preserves_review_access(api, monkeypatch):
+    from threading import BoundedSemaphore
+    from aegis_mesh.api import tasks
+
+    http, roles = api
+    slots = BoundedSemaphore(1)
+    monkeypatch.setattr(tasks, "task_slots", slots)
+    with slots:
+        response = http.post(
+            BASE + "/tasks",
+            json={
+                "goal": "Check",
+                "document": "input",
+                "actions": [{"tool": "text_stats"}],
+            },
+        )
+        assert response.status_code == 429
+        assert http.get(BASE + "/supervision").status_code == 200
+        item = http.post(
+            BASE + "/agent/proposals",
+            headers=roles["agent"],
+            json={
+                "operation": "text_stats",
+                "execution_id": uuid4().hex,
+                "binding": secrets.token_hex(32),
+            },
+        ).json()
+        assert (
+            http.post(
+                BASE + "/reviews/" + item["id"], json={"decision": "denied"}
+            ).status_code
+            == 200
+        )

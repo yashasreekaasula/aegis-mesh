@@ -62,7 +62,9 @@ def authorize_http(request: Request):
     write = request.method != "GET"
     if role == "auditor" and write:
         raise HTTPException(403, "read_only")
-    if not (agent_endpoint and request.scope["route"].path.endswith("/claim")):
+    if request.scope["route"].path.startswith("/api/v1/reviews/"):
+        window.check(("operator", "reviews"), 60, monotonic())
+    elif not (agent_endpoint and request.scope["route"].path.endswith("/claim")):
         window.check((role, write), 30 if write else 120, monotonic())
     if write:
         size = request.headers.get("content-length", "")

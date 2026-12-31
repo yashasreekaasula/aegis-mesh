@@ -38,6 +38,9 @@ def check():
     with client.open("http://127.0.0.1:8000/", timeout=10) as resp:
         if b'id="root"' not in resp.read():
             raise RuntimeError("Dashboard is not ready")
+    if "text_stats" in api("/api/v1/supervision")["protected"]:
+        print("Console, supervision API and database ready. Skipped protected smoke task.")
+        return
     doc = (ROOT / "pyproject.toml").read_text()
     result = api(
         "/api/v1/tasks",

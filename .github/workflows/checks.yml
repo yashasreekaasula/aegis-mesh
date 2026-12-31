@@ -20,6 +20,16 @@ jobs:
           "$RUNNER_TEMP/tools/bin/pip" install uv==0.13.15
           "$RUNNER_TEMP/tools/bin/uv" sync --locked --extra retrieval --group dev
           .venv/bin/ruff check .
+          export POSTGRES_PASSWORD=$(openssl rand -hex 24)
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          docker run --rm -d --name mesh-test-db -e POSTGRES_PASSWORD -p 127.0.0.1::5432 postgres:16-alpine
+          trap 'docker stop mesh-test-db' EXIT
+          port=$(docker port mesh-test-db 5432/tcp | cut -d: -f2)
+          export TEST_PG_URL="postgresql://postgres:$POSTGRES_PASSWORD@127.0.0.1:$port/postgres"
+          for attempt in {1..30}; do
+            if docker exec mesh-test-db pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
           .venv/bin/python -m pytest -q
       - name: Exercise the containers together
         run: bash scripts/local.sh up
