@@ -16,6 +16,7 @@ services:
     build: .
     environment:
       MESH_OPERATOR_TOKEN: ${MESH_OPERATOR_TOKEN:?provide operator token}
+      MESH_GROUP_KEY: ${MESH_GROUP_KEY:?provide local group key}
       MESH_DATABASE_URL: postgresql://mesh:${MESH_DB_PASSWORD}@db:5432/mesh
       MESH_REQUIRE_DB: "1"
       MESH_VERSION: ${MESH_VERSION:-dev}

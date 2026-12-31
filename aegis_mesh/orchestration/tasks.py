@@ -1,5 +1,8 @@
 """A run owns its state and telemetry. No mutable global execution context."""
 
+import os
+import hmac
+from aegis_mesh.risk.operational import load_profile
 from typing import TypedDict, Protocol
 from langgraph.graph import StateGraph, START, END
 from langgraph.errors import GraphRecursionError
@@ -47,6 +50,16 @@ def source(task, state):
 
 
 def build(task, run, limit, gateway, policy):
+    profile = load_profile() if policy is None else None
+    key = os.getenv("MESH_GROUP_KEY", "")
+    if key and len(key) < 32:
+        raise Halt("policy_unavailable")
+    group = (
+        hmac.digest(key.encode(), task.document.encode(), "sha256").hex()
+        if key
+        else None
+    )
+
     def supervisor(state, meta):
         if gateway is None:
             if not isinstance(task, Task):
@@ -89,7 +102,13 @@ def build(task, run, limit, gateway, policy):
         authorize(role, action)
         text = source(task, state)
         meta.update(tool=action.tool, input_chars=len(text), role=role)
-        method = policy(dict(meta)) if policy else "replay"
+        if profile:
+            meta.update(profile.decide(meta))
+            method = meta["check"]
+        else:
+            method = policy(dict(meta)) if policy else "replay"
+        if group:
+            meta["task_group"] = group
         if method not in {"schema", "replay", "independent"}:
             raise Halt("policy_unavailable")
         meta["check"] = method
