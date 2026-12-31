@@ -8,6 +8,7 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.errors import GraphRecursionError
 
 from aegis_mesh.core.config import get_settings
+from aegis_mesh.governance.gate import before_execution
 from aegis_mesh.database.audit import journal
 from aegis_mesh.core.events import Run, traced
 from aegis_mesh.core.observability import track_execution
@@ -112,7 +113,11 @@ def build(task, run, limit, gateway, policy):
         if method not in {"schema", "replay", "independent"}:
             raise Halt("policy_unavailable")
         meta["check"] = method
-        return {"output": execute(role, action, text), "method": method}
+        with before_execution(
+            run.execution_id, role, action, meta, getattr(task, "require_review", False)
+        ):
+            output = execute(role, action, text)
+        return {"output": output, "method": method}
 
     def check(state, meta):
         role = route(state)

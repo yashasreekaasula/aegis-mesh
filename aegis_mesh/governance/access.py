@@ -38,20 +38,32 @@ def authorize_http(request: Request):
     auditor = os.getenv("MESH_AUDITOR_TOKEN", "")
     if len(token) < 32 or (auditor and (len(auditor) < 32 or auditor == token)):
         raise HTTPException(503, "operator_not_configured")
+    agent = os.getenv("MESH_AGENT_TOKEN", "")
+    if agent and (len(agent) < 32 or agent in {token, auditor}):
+        raise HTTPException(503, "ambiguous_credentials")
     headers = request.headers.getlist("authorization")
     presented = headers[0].encode() if len(headers) == 1 else b""
     if compare_digest(presented, ("Bearer " + token).encode()):
         role = "operator"
     elif auditor and compare_digest(presented, ("Bearer " + auditor).encode()):
         role = "auditor"
+    elif agent and compare_digest(presented, ("Bearer " + agent).encode()):
+        role = "agent"
     else:
         raise HTTPException(
             401, "authentication_required", headers={"WWW-Authenticate": "Bearer"}
         )
+    agent_endpoint = request.scope["route"].path.startswith("/api/v1/agent/")
+    if agent_endpoint != (role == "agent"):
+        raise HTTPException(403, "wrong_role")
+    request.state.identity = role
+    if agent_endpoint and request.scope["route"].path.endswith("/claim"):
+        window.check(("agent", "claim"), 240, monotonic())
     write = request.method != "GET"
     if role == "auditor" and write:
         raise HTTPException(403, "read_only")
-    window.check((role, write), 30 if write else 120, monotonic())
+    if not (agent_endpoint and request.scope["route"].path.endswith("/claim")):
+        window.check((role, write), 30 if write else 120, monotonic())
     if write:
         size = request.headers.get("content-length", "")
         if (

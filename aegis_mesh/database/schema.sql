@@ -22,3 +22,24 @@ CREATE OR REPLACE VIEW policy_denials AS SELECT * FROM agent_traces WHERE status
 CREATE OR REPLACE VIEW model_usage AS SELECT execution_id,step,detail->>'model' AS model,
     (detail->>'prompt_tokens')::int AS input_tokens, (detail->>'completion_tokens')::int AS output_tokens
     FROM agent_traces WHERE detail ? 'model';
+
+CREATE TABLE IF NOT EXISTS checkpoints(
+    id uuid PRIMARY KEY,
+    execution_id uuid NOT NULL,
+    origin text NOT NULL CHECK(origin IN ('external','internal')),
+    agent text NOT NULL,
+    operation text NOT NULL,
+    binding text NOT NULL,
+    reason text NOT NULL,
+    state text NOT NULL CHECK(state IN ('pending','approved','denied','expired','claimed','succeeded','failed')),
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    expires_at timestamptz NOT NULL DEFAULT clock_timestamp()+interval '3 minutes',
+    decided_at timestamptz,
+    claimed_at timestamptz,
+    finished_at timestamptz,
+    risk double precision,
+    input_chars integer,
+    method text
+);
+CREATE INDEX IF NOT EXISTS checkpoints_queue ON checkpoints(state,created_at DESC);
+CREATE INDEX IF NOT EXISTS checkpoints_runs ON checkpoints(execution_id);

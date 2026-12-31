@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from aegis_mesh.api.health import router
-from aegis_mesh.api.tasks import router as tasks_router
+from aegis_mesh.api.supervision import router as tasks_router
 from aegis_mesh.core.observability import configure_logging
 
 

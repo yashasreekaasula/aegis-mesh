@@ -49,6 +49,7 @@ def tasks(task: Task):
             "audit_unavailable": 503,
             "policy_unavailable": 503,
             "step_limit": 409,
+            "grant_unavailable": 409,
             "verification_failed": 409,
         }.get(str(exc), 422)
         raise HTTPException(code, str(exc)) from exc

@@ -32,6 +32,7 @@ class Input(BaseModel):
 
 
 class Task(Input):
+    require_review: bool = False
     actions: list[Action] = Field(min_length=1, max_length=3)
 
 
