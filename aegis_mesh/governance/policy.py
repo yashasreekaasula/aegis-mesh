@@ -26,6 +26,8 @@ class Policy(Strict):
     def validate_modes(self):
         levels = ["observe", "supervise", "enforce"]
         for rule in self.operations.values():
+            if (rule.mode or self.mode) == "enforce" and rule.verification == "human":
+                raise ValueError("gateway only supports independent verification")
             if rule.mode and levels.index(rule.mode) < levels.index(self.mode):
                 raise ValueError("operation cannot weaken the agent mode")
         return self

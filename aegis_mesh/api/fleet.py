@@ -311,7 +311,16 @@ def snapshot(s: Auth):
     agents = rows("""SELECT a.*,p.rules,coalesce(a.last_seen>now()-interval '90 seconds',false) AS online
         FROM connected_agents a JOIN policy_versions p ON (p.org,p.agent,p.revision)=(a.org,a.id,a.revision)
         WHERE a.org=%s ORDER BY name""")
+    # Hide binding digests even from reviewers. Expired decisions never authorize a claim.
+    spans = rows("""SELECT id,agent,operation,trace,parent,version,revision,decision,mode,
+        CASE WHEN state IN ('pending','authorized') AND expires_at<=now() THEN 'expired' ELSE state END AS state,
+        started_at,expires_at,claimed_at,ended_at,outcome,verification,evidence,
+        COALESCE((SELECT jsonb_agg(jsonb_build_object('actor',v.actor,'decision',v.decision,
+        'at',v.at,'reason',v.reason) ORDER BY v.at) FROM review_votes v
+        WHERE v.org=spans.org AND v.span=spans.id),'[]'::jsonb) AS votes
+        FROM spans WHERE org=%s ORDER BY (state='pending' AND expires_at>now()) DESC, started_at DESC LIMIT 200""")
     return dict(
+        spans=spans,
         workspace=rows("SELECT name,org FROM organizations WHERE org=%s")[0],
         role=s.role,
         local=s.actor in {"operator", "auditor"},
