@@ -1,3 +1,8 @@
+import os
+import psycopg
+from aegis_mesh.database.audit import connect
+from aegis_mesh.schemas.tasks import Halt
+from aegis_mesh.risk.operational import load_profile
 from fastapi import APIRouter, Request, Response, status
 
 
@@ -18,7 +23,7 @@ async def live() -> dict[str, str]:
     "/ready",
     responses={503: {"description": "Startup incomplete"}},
 )
-async def ready(
+def ready(
     request: Request,
     response: Response,
 ) -> dict[str, str]:
@@ -29,4 +34,16 @@ async def ready(
 
         return {"status": "not_ready"}
 
+    try:
+        load_profile()
+        if (
+            "MESH_DATABASE_URL" in os.environ
+            or os.getenv("MESH_REQUIRE_DB", "0") != "0"
+        ):
+            with connect() as db:
+                db.execute("SELECT execution_id FROM executions LIMIT 0")
+                db.execute("SELECT step FROM agent_traces LIMIT 0")
+    except (Halt, psycopg.Error):
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        return {"status": "not_ready"}
     return {"status": "ready"}

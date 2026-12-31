@@ -1,6 +1,6 @@
-import os
-from secrets import compare_digest
-from fastapi import APIRouter, HTTPException, Header, Depends
+from fastapi import APIRouter, HTTPException, Depends
+from fastapi.security import HTTPBearer
+from aegis_mesh.governance.access import authorize_http
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from aegis_mesh.schemas.tasks import Task, Response, Halt
@@ -13,6 +13,7 @@ class PrivateValidation(APIRoute):
         handler = super().get_route_handler()
 
         async def handle(request):
+            authorize_http(request)
             try:
                 return await handler(request)
             except RequestValidationError as exc:
@@ -21,18 +22,10 @@ class PrivateValidation(APIRoute):
         return handle
 
 
-def operator(authorization: str | None = Header(default=None)):
-    token = os.getenv("MESH_OPERATOR_TOKEN", "")
-    if len(token) < 32:
-        raise HTTPException(503, "operator_not_configured")
-    if not authorization or not compare_digest(
-        authorization.encode(), ("Bearer " + token).encode()
-    ):
-        raise HTTPException(401, "authentication_required")
-
-
 router = APIRouter(
-    prefix="/api/v1", route_class=PrivateValidation, dependencies=[Depends(operator)]
+    prefix="/api/v1",
+    route_class=PrivateValidation,
+    dependencies=[Depends(HTTPBearer(auto_error=False))],
 )
 
 
