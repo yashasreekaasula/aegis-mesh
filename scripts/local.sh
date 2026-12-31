@@ -6,7 +6,7 @@ if ! docker compose version >/dev/null 2>&1; then
     echo "Docker Compose v2 is required" >&2
     exit 1
 fi
-unset MESH_OPERATOR_TOKEN MESH_DB_PASSWORD MESH_GROUP_KEY
+unset MESH_AGENT_TOKEN MESH_OPERATOR_TOKEN MESH_DB_PASSWORD MESH_GROUP_KEY
 mkdir -p private
 if [[ ! -e private/local.env ]]; then
     python3 - <<'PY'
@@ -16,6 +16,9 @@ with open("private/local.env", "x") as f:
         print(name + "=" + secrets.token_hex(32),file=f)
 PY
 fi
+if ! grep -q '^MESH_AGENT_TOKEN=' private/local.env; then
+    python3 -c 'import secrets; print("MESH_AGENT_TOKEN="+secrets.token_hex(32))' >> private/local.env
+fi
 if ! grep -q '^MESH_GROUP_KEY=' private/local.env; then
     python3 -c 'import secrets; print("MESH_GROUP_KEY="+secrets.token_hex(32))' >> private/local.env
 fi
@@ -23,7 +26,7 @@ export MESH_VERSION=$(git rev-parse --short HEAD)
 case "${1:-up}" in
     up) docker compose --env-file private/local.env up --build -d --wait
         python3 scripts/check_stack.py
-        echo "Use private port 8501. Copy only MESH_OPERATOR_TOKEN from private/local.env." ;;
+        echo "Use private port 8000. Copy only MESH_OPERATOR_TOKEN from private/local.env." ;;
     down) docker compose --env-file private/local.env down ;;
     status) docker compose --env-file private/local.env ps ;;
     *) echo "Usage: bash scripts/local.sh [up|down|status]" >&2; exit 2 ;;

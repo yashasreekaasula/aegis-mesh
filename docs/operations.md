@@ -12,23 +12,48 @@
 | aegis_mesh/governance/access.py | Operator and auditor access, rate limits, request size bound |
 | aegis_mesh/database | PostgreSQL schema and durable step journal |
 | aegis_mesh/risk | Offline benchmark study and separate operational profile trainer |
-| dashboard/app.py | Streamlit client and research report |
+| web/src/main.jsx, web/src/style.css | React console and responsive layout |
+| aegis_mesh/governance/gate.py | PostgreSQL checkpoints and single-use claims |
+| aegis_mesh/api/supervision.py | Authenticated oversight, decision and external agent endpoints |
+| aegis_mesh/client.py | Cooperative local Python caller |
 | scripts/local.sh | Compose lifecycle and local secrets |
 
 Only pure in-process functions are available. There is no arbitrary code execution, shell tool, URL fetcher or general sandbox. The registry authorizes each tool again at the execution boundary. The model cannot supply credentials, change policy, enable billing or declare its work verified. The verification method called independent uses a different calculation or evidence check, but shares libraries and input with the original tool. Do not treat it as an external fact checker.
 
 The application accepts a maximum of three operations. An action consumes three nodes and planning consumes one. The step limit defaults to ten. This workflow stops on failures. No automatic retries occur in this graph. The earlier configuration field for retry count remains available for future work.
 
-The console shows a static research page without credentials. The API requires a random operator bearer token of at least 32 characters. A separate optional MESH_AUDITOR_TOKEN on the API host allows reads only. The local limiter permits 30 submissions and 120 reads per role per minute per process. It is unsuitable as a shared distributed quota. Tasks require a Content-Length up to 65,536 bytes. Keep the local endpoints private.
+The console stores its token in tab memory and polls the authenticated supervision endpoint every three seconds. The API requires a random operator bearer token of at least 32 characters. A separate optional MESH_AUDITOR_TOKEN on the API host allows reads only. The local limiter permits 30 submissions and 120 reads per role per minute per process. It is unsuitable as a shared distributed quota. Tasks require a Content-Length up to 65,536 bytes. Keep the local endpoints private.
 
 PostgreSQL is mandatory under Compose. If the journal cannot be reached, submissions fail and readiness returns 503. The standalone CLI only persists when configured with MESH_DATABASE_URL. Set MESH_REQUIRE_DB=1 to require it. Only use a database you control. The Compose database account handles initial schema creation. Separate migration and runtime roles, tenant isolation, TLS, managed secrets, centralized quotas, signed approvals and retention controls are still required before production use.
 
+## Decision boundary
+
+The API validates credentials and roles before reading the request body. The LangGraph worker and tool node both check the tool allowlist. A registered tool pauses before invocation when named in MESH_REVIEW_TOOLS (Compose defaults to json_field), when the task requests review, or when the optional operational risk score reaches 0.85. This last threshold is a configuration choice with no claim of optimality. The default deployment has no loaded risk model. Unapproved calls cannot run. Denial, expiry and lost database access stop the workflow. Review does not replace output verification. A succeeded checkpoint means the tool returned, even if its output later fails verification.
+
+The dashboard summarizes up to 100 internal runs and 200 checkpoints. The graph highlights visited roles, including repeated visits collapsed into one node. The timeline gives exact order. Only metadata is persisted, so confirm intent with the requester before approving unknown work. Votes use a shared local operator identity. This initial local implementation holds an HTTP request and worker while waiting. Use small workloads. Process termination may leave an unfinished run. Never retry an ambiguous external side effect without reconciling its outcome.
+
+### Existing Python agents
+
+Set MESH_EXTERNAL_REVIEW in private/local.env to an explicit comma-separated list of the operation names the runtime is permitted to propose. Leave it empty to block all external requests. Run bash scripts/local.sh up after edits. Give the separate trusted runtime only MESH_AGENT_TOKEN via its environment. Do not source the entire operator file in an agent process. The client uses the Python standard library on the same host as loopback port 8000.
+
+```python
+from aegis_mesh.client import supervised_call
+
+
+def run_guarded(operation_name, trusted_function, payload):
+    return supervised_call(operation_name, trusted_function, payload)
+```
+
+The application owner supplies the function and fixes its operation name in trusted code. The wrapper snapshots a JSON-compatible argument, submits a binding digest and a random run ID, then waits for a one-use claim before passing the snapshot to the function. The payload stays in the calling process. The external outcome is self-reported. Unwrapped code can bypass this client. For untrusted agents, enforce authorization inside a separate tool service that exclusively holds tool credentials.
+
 ## Local development
+
+For a manual frontend build use Node 24 and run `(cd web && npm ci && npm run build)` before starting Uvicorn. FastAPI serves web/dist at the root of the same origin. The Docker build handles these steps automatically and keeps Node out of the Python image.
 
 Use Python 3.12 and uv 0.13.15. From the repository root install the local extras and test the API.
 
 ```bash
-uv sync --locked --group dev --extra ui --extra retrieval
+uv sync --locked --group dev --extra retrieval
 .venv/bin/ruff check .
 .venv/bin/python -m pytest -q
 ```
@@ -61,7 +86,7 @@ See [Amazon Bedrock pricing](https://aws.amazon.com/bedrock/pricing/) and [LiteL
 
 ## Troubleshooting
 
-- If a port is busy, stop earlier manually started Uvicorn or Streamlit processes before starting Compose.
+- If a port is busy, stop earlier manually started Uvicorn processes before starting Compose.
 - Check service status with bash scripts/local.sh status. Use docker compose --env-file private/local.env logs --tail 50 api locally. Avoid sharing raw logs.
 - If authentication fails, check the token from the same local environment file used at startup. Keep the database credentials paired with the existing volume.
 - If the full suite cannot find optional packages, rerun the locked sync with the extras together. Installing a different extra alone can remove packages from the previous environment.

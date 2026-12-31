@@ -16,9 +16,6 @@ bedrock = [
     "boto3==1.45.10",
     "litellm==1.116.0",
 ]
-ui = [
-    "streamlit>=1.45,<2",
-]
 research = [
     "catboost>=1.2,<2",
     "lightgbm>=4.6,<5",

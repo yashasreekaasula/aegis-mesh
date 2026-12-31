@@ -1,6 +1,6 @@
 # AEGIS-MESH
 
-**A local research platform for supervising multi-agent tool use.** A LangGraph supervisor routes tasks to bounded roles. An application-level policy checks each tool request. The verifier checks the output before passing it to the next role. PostgreSQL records trace metadata and Streamlit lets an operator inspect the execution.
+**Supervise agent actions before they run.** A React console shows the active LangGraph route, the tool an agent is requesting, the policy that paused it and a countdown. An operator can approve once or deny. PostgreSQL keeps a metadata trail of the decision and the separate output verification. A Python client can also submit requests from another local agent.
 
 [Research results](reports/selection.md) · [Experiments and model review](docs/research.md) · [Code and deployment notes](docs/operations.md)
 
@@ -12,12 +12,13 @@ Create a fresh Codespace from `dev/aegis-core`. This keeps any uncommitted edits
 bash scripts/local.sh up
 ```
 
-The startup script generates local credentials, builds the images, migrates the database and runs a smoke check against all three services. The first build needs network access. The smoke check submits the project's own pyproject.toml to count its lines, then finds the four-step trace in PostgreSQL. This run remains in history.
+The startup script generates local credentials, builds the images, migrates the database and runs a smoke check against the app and database. The first build needs network access. The smoke check submits the project's own pyproject.toml to count its lines, then finds the four-step trace in PostgreSQL. This run remains in history.
 
-1. In the **Ports** tab, keep ports 8501 and 8000 **private**. Open 8501 for the console. The research results page needs no token.
-2. In Explorer, open the ignored file `private/local.env`. Copy only the value after `MESH_OPERATOR_TOKEN=` into the console's password field. Do not post the file or include it in screenshots.
-3. Select **Run a task**. Enter an objective and paste your own document. Choose one to three operations. Each later operation consumes the preceding result.
-4. Open **Execution history** and select the matching execution ID. Inspect the duration, statuses, verification method and ordered steps. Download metadata if needed.
+1. Open **Ports → 8000** with visibility set to **Private**. Both the console and API use this port.
+2. From the ignored file `private/local.env`, copy only the value after `MESH_OPERATOR_TOKEN=` into the access token field. Never share the file or the token.
+3. Select **New run**. Supply your goal and data, select up to three operations and leave **Require approval before each tool call** selected. Each later operation consumes the preceding result.
+4. Follow **Agent flow**. Select **Approve** or **Deny**, then confirm. Approving releases one tool invocation. Denying stops the run. Requests expire after three minutes.
+5. Select the run ID in **Executions** to see the timeline and export metadata. Checked output is visible only in the tab that submitted the run while that session is open. **Connect agent** explains how to supervise an existing local Python function.
 
 ```bash
 bash scripts/local.sh status
@@ -30,7 +31,7 @@ Stopping preserves the database volume. Keep the local environment file paired w
 
 ```mermaid
 flowchart TD
-  Console[Streamlit] --> API[FastAPI]
+  Console[React console] --> API[FastAPI]
   API --> Explicit[Explicit actions]
   CLI[Local CLI] --> Explicit
   CLI -->|Paid opt-in| Planner[Bedrock planner]
@@ -40,7 +41,12 @@ flowchart TD
   Worker --> Permission{Tool permitted?}
   Permission -->|No| Stop[Fail closed]
   Permission -->|Yes| Policy[Choose a check]
-  Policy --> Tool[Run bounded tool]
+  Policy --> Gate{Review required?}
+  Gate -->|No| Tool[Run bounded tool]
+  Gate -->|Yes| Review[Wait for operator]
+  Review -->|Denied or expired| Stop
+  Review -->|Approved once| Tool
+  Review -.-> Audit
   Tool --> Verify{Check output}
   Verify -->|Failed| Stop
   Verify -->|Next assignment| Worker
@@ -67,4 +73,4 @@ Only the CLI can opt into Bedrock. The dashboard and HTTP API run explicit actio
 
 The runtime uses deterministic replay by default. A separate reviewed operational profile can route calls to an alternate check. The BFCL model is incompatible with this profile. Replay checks consistency and cannot guarantee factual correctness.
 
-This branch contains the code and CI configuration. It does not include a public AWS endpoint. The project has no live Bedrock evaluation, production identity provider, general human approval service, persistent semantic memory or publication-level validation yet.
+This branch contains the code and CI configuration. It does not include a public AWS endpoint. The project has no live Bedrock evaluation, production identity provider, distributed approval service, persistent semantic memory or publication-level validation yet.

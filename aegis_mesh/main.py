@@ -1,3 +1,5 @@
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -38,3 +40,7 @@ app = FastAPI(
 
 app.include_router(router)
 app.include_router(tasks_router)
+
+web = Path(__file__).resolve().parents[1] / "web" / "dist"
+if (web / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=web, html=True), name="console")

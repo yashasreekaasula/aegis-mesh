@@ -16,6 +16,10 @@ services:
     build: .
     environment:
       MESH_OPERATOR_TOKEN: ${MESH_OPERATOR_TOKEN:?provide operator token}
+      MESH_AGENT_TOKEN: ${MESH_AGENT_TOKEN:?provide agent token}
+      MESH_AUDITOR_TOKEN: ${MESH_AUDITOR_TOKEN:-}
+      MESH_EXTERNAL_REVIEW: ${MESH_EXTERNAL_REVIEW:-}
+      MESH_REVIEW_TOOLS: ${MESH_REVIEW_TOOLS:-json_field}
       MESH_GROUP_KEY: ${MESH_GROUP_KEY:?provide local group key}
       MESH_DATABASE_URL: postgresql://mesh:${MESH_DB_PASSWORD}@db:5432/mesh
       MESH_REQUIRE_DB: "1"
@@ -27,20 +31,6 @@ services:
     ports: ["127.0.0.1:8000:8000"]
     healthcheck:
       test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=2)"]
-      interval: 5s
-      timeout: 4s
-      retries: 15
-  console:
-    build: .
-    environment:
-      MESH_API_URL: http://api:8000
-    depends_on:
-      api:
-        condition: service_healthy
-    command: ["streamlit","run","dashboard/app.py","--server.address=0.0.0.0","--server.headless=true"]
-    ports: ["127.0.0.1:8501:8501"]
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health',timeout=2)"]
       interval: 5s
       timeout: 4s
       retries: 15

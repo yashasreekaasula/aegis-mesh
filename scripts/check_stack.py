@@ -35,8 +35,8 @@ def check():
 
     if api("/health/ready") != {"status": "ready"}:
         raise RuntimeError("API is not ready")
-    with client.open("http://127.0.0.1:8501/_stcore/health", timeout=10) as resp:
-        if resp.read().strip() != b"ok":
+    with client.open("http://127.0.0.1:8000/", timeout=10) as resp:
+        if b'id="root"' not in resp.read():
             raise RuntimeError("Dashboard is not ready")
     doc = (ROOT / "pyproject.toml").read_text()
     result = api(
@@ -54,7 +54,7 @@ def check():
         raise RuntimeError("Unexpected task result")
     records = [
         r
-        for r in api("/api/v1/executions")
+        for r in api("/api/v1/supervision")["executions"]
         if r["execution_id"] == result["execution_id"]
     ]
     if (

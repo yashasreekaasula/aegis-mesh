@@ -1,5 +1,7 @@
 """Distinct credentials for reviewers and agents. Agents never receive the operator secret."""
 
+from pathlib import Path
+import json
 from typing import Annotated, Literal
 from uuid import UUID
 from fastapi import HTTPException, Request
@@ -74,3 +76,9 @@ def claim(identifier: UUID, payload: Bound):
 @router.post("/agent/{identifier}/outcome")
 def finish(identifier: UUID, payload: Outcome):
     return guarded(gate.finish, identifier, payload.binding, payload.success)
+
+
+@router.get("/research")
+def research():
+    path = Path(__file__).resolve().parents[2] / "reports/selection.json"
+    return json.loads(path.read_text())
