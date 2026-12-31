@@ -71,6 +71,6 @@ Only the CLI can opt into Bedrock. The dashboard and HTTP API run explicit actio
 
 [The BFCL pilot](reports/selection.md) compared five risk estimators. On 200 held-out function-name choices, adaptive checking got 191 correct with 49 second selections. A simple tie rule got 191 with 33. Always checking got 192. The simpler rule used fewer checks for the same observed accuracy as the adaptive policy. This experiment does not establish a production advantage.
 
-The runtime uses deterministic replay by default. A separate reviewed operational profile can route calls to an alternate check. The BFCL model is incompatible with this profile. Replay checks consistency and cannot guarantee factual correctness.
+Reviewed calls use a separate verification implementation so the tool runs only once. Other calls use deterministic replay by default. A separate reviewed operational profile can route calls to an alternate check. The BFCL model is incompatible with this profile. Replay checks consistency and cannot guarantee factual correctness.
 
 This branch contains the code and CI configuration. It does not include a public AWS endpoint. The project has no live Bedrock evaluation, production identity provider, distributed approval service, persistent semantic memory or publication-level validation yet.

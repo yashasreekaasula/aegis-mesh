@@ -117,7 +117,7 @@ def build(task, run, limit, gateway, policy):
             run.execution_id, role, action, meta, getattr(task, "require_review", False)
         ):
             output = execute(role, action, text)
-        return {"output": output, "method": method}
+        return {"output": output, "method": meta["check"]}
 
     def check(state, meta):
         role = route(state)

@@ -46,7 +46,8 @@ def propose(
     meta=None,
     requested=False,
 ):
-    meta = meta or {}
+    if meta is None:
+        meta = {}
     identifier = uuid4()
     state = "pending"
     if origin == "external":
@@ -62,6 +63,9 @@ def propose(
         reason = "requested_review"
     else:
         return None
+    if origin == "internal":
+        # A grant covers one invocation only. Never replay a reviewed action.
+        meta["check"] = "independent"
     with session() as db:
         return db.execute(
             """INSERT INTO checkpoints

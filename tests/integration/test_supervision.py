@@ -36,6 +36,7 @@ def api(monkeypatch):
 def test_hold_before_call(api, approve, monkeypatch):
     http, roles = api
     from aegis_mesh.orchestration import tasks
+    from aegis_mesh.verification import checks
 
     calls = []
     original = tasks.execute
@@ -45,6 +46,7 @@ def test_hold_before_call(api, approve, monkeypatch):
         return original(*args)
 
     monkeypatch.setattr(tasks, "execute", record)
+    monkeypatch.setattr(checks, "execute", record)
     monkeypatch.setenv("MESH_REVIEW_TOOLS", "text_stats" if approve else "")
     task = dict(
         goal="Check",
@@ -76,6 +78,9 @@ def test_hold_before_call(api, approve, monkeypatch):
         assert len(calls) == int(approve)
         row = http.get(BASE + "/supervision").json()["checkpoints"][0]
         assert row["state"] == ("succeeded" if approve else "denied")
+        assert row["method"] == "independent"
+        if approve:
+            assert future.result().json()["observations"][0]["check"] == "independent"
 
 
 def test_grants(api):
