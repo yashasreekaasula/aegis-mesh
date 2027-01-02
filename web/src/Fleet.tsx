@@ -41,7 +41,9 @@ import {
 import "@xyflow/react/dist/style.css";
 import "./fleet.css";
 
+type Contract = { kind: string; version: number; tolerance: number };
 type Rule = {
+  contract?: Contract | null;
   access: string;
   reviewers: number;
   verification: string;
@@ -66,6 +68,7 @@ type Agent = {
   rules: Policy;
 };
 type Decision = {
+  contract?: Contract | null;
   effect: string;
   required: number;
   score: number;
@@ -571,6 +574,18 @@ function PolicyForm({
             value={policy.mode}
             onChange={(e) => {
               update({ ...policy, mode: e.target.value });
+              if (e.target.value === "enforce")
+                edit(
+                  lines.map(([k, v]) => [
+                    k,
+                    {
+                      ...v,
+                      contract: null,
+                      verification: "independent",
+                      mode: null,
+                    },
+                  ]),
+                );
               setPreview("");
             }}
           >
@@ -685,7 +700,11 @@ function PolicyForm({
                 <select
                   value={r.verification}
                   onChange={(e) =>
-                    patch(i, op, { ...r, verification: e.target.value })
+                    patch(i, op, {
+                      ...r,
+                      verification: e.target.value,
+                      contract: null,
+                    })
                   }
                 >
                   {["none", "human", "independent"].map((x) => (
@@ -694,6 +713,61 @@ function PolicyForm({
                 </select>
               </label>
             </div>
+            {r.verification === "independent" &&
+              (r.mode || policy.mode) !== "enforce" && (
+                <>
+                  <label>
+                    Reference check
+                    <select
+                      value={r.contract?.kind || ""}
+                      onChange={(e) =>
+                        patch(i, op, {
+                          ...r,
+                          contract: e.target.value
+                            ? { kind: e.target.value, version: 1, tolerance: 0 }
+                            : null,
+                        })
+                      }
+                    >
+                      <option value="">External attestation</option>
+                      <option value="exact">Exact JSON match</option>
+                      <option value="absolute">
+                        Absolute numeric tolerance
+                      </option>
+                      <option value="grounding">
+                        Literal excerpt in source
+                      </option>
+                    </select>
+                  </label>
+                  {r.contract?.kind === "absolute" && (
+                    <label>
+                      Absolute tolerance
+                      <input
+                        type="number"
+                        min="0"
+                        max="1000000000000"
+                        step="any"
+                        value={r.contract.tolerance}
+                        onChange={(e) =>
+                          patch(i, op, {
+                            ...r,
+                            contract: {
+                              kind: "absolute",
+                              version: 1,
+                              tolerance: +e.target.value,
+                            },
+                          })
+                        }
+                      />
+                    </label>
+                  )}
+                  <small>
+                    Use a separate verifier credential. Values stay on the
+                    client. A literal match only checks whether text appears in
+                    a source.
+                  </small>
+                </>
+              )}
             {r.mode && <small>Mode override · {r.mode}</small>}
           </div>
         ))}
@@ -1757,6 +1831,17 @@ function Trace({
             ? "Separate verifier supplied an evidence reference."
             : "Runtime reports alone cannot establish correctness."}
       </p>
+      {r.decision.contract && (
+        <div className="line">
+          <span>Reference check</span>
+          <strong>
+            {r.decision.contract.kind} v{r.decision.contract.version}{" "}
+            {r.decision.contract.kind === "absolute"
+              ? "± " + r.decision.contract.tolerance
+              : ""}
+          </strong>
+        </div>
+      )}
       {r.evidence && <pre>{r.evidence}</pre>}
       {r.outcome && <pre>{JSON.stringify(r.outcome, null, 2)}</pre>}
       <h2>Related operations</h2>

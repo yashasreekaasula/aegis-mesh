@@ -31,3 +31,7 @@ React, TypeScript, Tailwind utilities, React Flow and authenticated event-stream
 - Calibrated ARAAS for connected traffic, leakage-controlled AEGIS-TRACE export and benchmark replication beyond the limited BFCL pilot. External dataset access and licenses must be checked before use.
 - Enterprise SSO, tenant database defenses, retention controls, tamper evidence, production secrets, backup restore and load testing. Snapshots currently show up to 200 operations and 100 administrative events.
 - Deployment configurations, rollback and cost monitoring. Cloud resources, paid services, public package and production deployment remain disabled.
+
+## Independent verification checkpoint
+
+The SDK now builds as 0.3.0. A verifier credential retrieves the operation's original contract and submits an evidence reference. The client worker supports exact JSON, numeric tolerance and literal source inclusion in a bounded subprocess. Admins assign checks in Policies. These comparisons require independently obtained observations and trusted references. They do not establish the authenticity of those inputs or general factual correctness. The full local suite passed 93 tests, including revision retention and a separately authenticated failure verdict. The installed wheel ran a comparison. Chromium exercised assigning an absolute tolerance check. See [verifier usage](sdk/README.md).

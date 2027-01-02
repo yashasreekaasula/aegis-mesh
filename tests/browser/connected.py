@@ -94,10 +94,16 @@ def check():
             ):
                 click(item)
             page.get_by_role("button", name="Edit policy").first.click()
+            page.locator("dialog").get_by_label("Verification").select_option(
+                "independent"
+            )
+            page.get_by_label("Reference check").select_option("absolute")
+            page.get_by_label("Absolute tolerance").fill("0.1")
             click("Preview first rule")
             page.locator("dialog [role=status]").first.wait_for()
             click("Save revision")
             page.locator("dialog").wait_for(state="hidden")
+            page.get_by_text("Policy v2").wait_for()
             click("Overview")
             page.get_by_title("Toggle theme").click()
             page.set_viewport_size(dict(width=390, height=844))

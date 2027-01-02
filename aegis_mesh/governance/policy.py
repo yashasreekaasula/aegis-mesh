@@ -8,7 +8,20 @@ Name = Annotated[str, Field(pattern=r"^[a-zA-Z][a-zA-Z0-9_.-]{0,62}$")]
 Mode = Literal["observe", "supervise", "enforce"]
 
 
+class Contract(Strict):
+    kind: Literal["exact", "absolute", "grounding"]
+    version: Literal[1] = 1
+    tolerance: float = Field(default=0, ge=0, le=1e12, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def consistent(self):
+        if self.tolerance and self.kind != "absolute":
+            raise ValueError("tolerance is specific to numeric checks")
+        return self
+
+
 class Rule(Strict):
+    contract: Contract | None = None
     access: Literal["allow", "review", "deny"] = "review"
     mode: Mode | None = None
     sensitivity: int = Field(default=0, ge=0, le=70)
@@ -26,6 +39,11 @@ class Policy(Strict):
     def validate_modes(self):
         levels = ["observe", "supervise", "enforce"]
         for rule in self.operations.values():
+            if rule.contract and (
+                rule.verification != "independent"
+                or (rule.mode or self.mode) == "enforce"
+            ):
+                raise ValueError("comparisons require an independent external check")
             if (rule.mode or self.mode) == "enforce" and rule.verification == "human":
                 raise ValueError("gateway only supports independent verification")
             if rule.mode and levels.index(rule.mode) < levels.index(self.mode):
@@ -67,6 +85,7 @@ def evaluate(policy, operation, history, suspended=False):
         score=score,
         required=rule.reviewers,
         verification=rule.verification,
+        contract=rule.contract.model_dump() if rule.contract else None,
         state="denied"
         if suspended
         else "observing"

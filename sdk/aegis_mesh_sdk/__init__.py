@@ -44,7 +44,9 @@ def record_usage(*, tokens=None, cost_micros=None):
 
 
 class AegisClient:
-    def __init__(self, url, token, *, version="1", timeout=5, passive=False):
+    def __init__(
+        self, url, token, *, version="1", timeout=5, passive=False, gateway_only=False
+    ):
         endpoint = urlsplit(url)
         if (
             not endpoint.hostname
@@ -69,6 +71,7 @@ class AegisClient:
         self.version = version
         self.timeout = timeout
         self.passive = passive
+        self.gateway_only = gateway_only
         self._queue = ThreadPoolExecutor(1, "aegis-events")
         self._slots = threading.BoundedSemaphore(256)
         self._stop = threading.Event()
@@ -86,6 +89,7 @@ class AegisClient:
             os.environ["AEGIS_AGENT_TOKEN"],
             version=os.getenv("AEGIS_VERSION", "1"),
             passive=mode == "observe",
+            gateway_only=mode == "enforce",
         )
 
     def _post(self, path, body):
@@ -226,6 +230,9 @@ class AegisClient:
 
     def supervise(self, agent_name=None, *, operation=None, parent=None):
         """Wrap a function or coroutine. Shared tool boundaries can use the same decorator."""
+
+        if self.gateway_only:
+            raise SupervisionError("Enforce mode requires client.execute")
 
         def decorate(fn):
             name = operation or fn.__name__

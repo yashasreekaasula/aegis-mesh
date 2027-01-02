@@ -9,7 +9,7 @@ from fastapi import HTTPException
 from psycopg.types.json import Jsonb
 from pydantic import Field, JsonValue
 from aegis_mesh.api.fleet import Auth, router
-from aegis_mesh.governance.policy import Name
+from aegis_mesh.governance.policy import Name, Contract
 from aegis_mesh.schemas.tasks import Action, Halt, Strict
 from aegis_mesh.tools.registry import REGISTRY, execute
 from aegis_mesh.verification.checks import verify
@@ -47,6 +47,7 @@ class Vote(Strict):
 
 
 class Evidence(Strict):
+    contract: Contract | None = None
     result: Literal[
         "PASSED",
         "FAILED",
@@ -246,12 +247,35 @@ def complete(key: UUID, body: Finish, s: Auth):
     return finish(s, row, body.usage, check[row["decision"]["verification"]])
 
 
+@router.post("/runs/{key}/contract")
+def comparison_contract(key: UUID, s: Auth):
+    s.require("verifier")
+    row = detail(s, key)
+    contract = row["decision"].get("contract")
+    if not contract or not row["outcome"] or row["evidence"]:
+        raise HTTPException(409, "comparison_unavailable")
+    return dict(
+        run_id=key,
+        org=s.org,
+        agent=row["agent"],
+        operation=row["operation"],
+        revision=row["revision"],
+        contract=contract,
+    )
+
+
 @router.post("/runs/{key}/verify")
 def attest(key: UUID, body: Evidence, s: Auth):
     s.require("verifier")
     row = detail(s, key)
+    provided = body.contract.model_dump() if body.contract else None
+    if provided != row["decision"].get("contract"):
+        raise HTTPException(409, "wrong_verification_contract")
     if row["mode"] == "enforce" or not row["outcome"] or row["evidence"]:
         raise HTTPException(409, "verification_closed")
+    if body.result == "VERIFIER_UNAVAILABLE":
+        s.event("verifier_unavailable", key)
+        return {"verification": body.result}
     s.db.execute(
         "UPDATE spans SET verification=%s,evidence=%s WHERE org=%s AND id=%s",
         (body.result, body.evidence, s.org, key),

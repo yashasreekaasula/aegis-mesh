@@ -106,3 +106,85 @@ def test_real_server_and_graph(request):
         spans[0]["verification"] == "INCONCLUSIVE"
         and spans[0]["decision"]["effect"] == "deny"
     )
+
+
+@pytest.mark.parametrize(
+    ("kind", "value", "reference", "tolerance", "expected"),
+    [
+        ("exact", {"k": [1]}, {"k": [1]}, 0, "PASSED"),
+        ("exact", True, 1, 0, "FAILED"),
+        ("absolute", 3.1, 3, 0.1, "PASSED"),
+        ("absolute", 3.10001, 3, 0.1, "FAILED"),
+        ("absolute", True, 1, 0, "FAILED"),
+        ("grounding", "a", "", 0, "INCONCLUSIVE"),
+        ("grounding", "check", "precheck only", 0, "PASSED"),
+        ("grounding", "missing", "text", 0, "FAILED"),
+    ],
+)
+def test_bounded_verifier(kind, value, reference, tolerance, expected):
+    from sdk.aegis_mesh_sdk.verifier import evaluate
+
+    assert (
+        evaluate(value, reference, dict(kind=kind, version=1, tolerance=tolerance))
+        == expected
+    )
+
+
+def test_offline_comparison_and_limits(monkeypatch):
+    import subprocess
+    from sdk.aegis_mesh_sdk.verifier import evaluate
+
+    def fail(*args, **kwargs):
+        assert kwargs["env"] == {}
+        raise subprocess.TimeoutExpired("comparison", 3)
+
+    monkeypatch.setattr(subprocess, "run", fail)
+    assert evaluate(1, 2, dict(kind="exact")) == "VERIFIER_UNAVAILABLE"
+    with pytest.raises(ValueError):
+        evaluate("x" * 65537, "", dict(kind="exact"))
+    with pytest.raises(SupervisionError):
+        AegisClient("http://localhost", "agm_test", gateway_only=True).supervise()
+
+
+@pytest.mark.usefixtures("fleet")
+def test_separate_evidence_adapter(request):
+    from sdk.aegis_mesh_sdk.verifier import EvidenceClient
+
+    api = request.getfixturevalue("fleet")
+    admin = new_org(api)
+    reg = enroll(
+        api,
+        admin,
+        "supervise",
+        access="allow",
+        verification="independent",
+        contract={"kind": "exact"},
+    )
+    verifier = api("members", dict(role="verifier", label="trusted"), admin)["token"]
+    with server() as url:
+        with AegisClient(url, reg["token"]) as client:
+            fn = client.supervise(operation="text_stats")(len)
+            assert fn("private input") == 13
+        run = api("fleet", key=admin)["spans"][0]
+        assert run["verification"] == "VERIFIER_UNAVAILABLE"
+        path = "runs/" + run["id"]
+        api(path + "/contract", {}, reg["token"], 403)
+        api(path + "/verify", dict(result="PASSED", evidence="f" * 64), verifier, 409)
+        # A new policy cannot silently change the verification of a prior call.
+        api(
+            "agents/" + reg["agent"] + "/policy",
+            dict(
+                expected_revision=1,
+                policy=dict(operations={"text_stats": {"access": "deny"}}),
+            ),
+            admin,
+        )
+        receipt = EvidenceClient(url, verifier).compare(
+            run["id"], observed=13, reference=14, source_id="local-only-check"
+        )
+        assert receipt["result"] == "FAILED" and receipt["job"]["revision"] == 1
+        now = api("fleet", key=admin)
+        assert now["spans"][0]["verification"] == "FAILED"
+        assert "local-only-check" not in str(now)
+        assert "private input" not in str(now)
+        api(path + "/contract", {}, verifier, 409)
