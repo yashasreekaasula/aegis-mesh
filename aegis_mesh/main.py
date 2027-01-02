@@ -7,6 +7,7 @@ from fastapi import FastAPI
 
 from aegis_mesh.api.health import router
 from aegis_mesh.api.spans import router as fleet_router
+from aegis_mesh.api.research import router as research_router
 from aegis_mesh.api.supervision import router as tasks_router
 from aegis_mesh.core.observability import configure_logging
 
@@ -42,6 +43,7 @@ app = FastAPI(
 app.include_router(router)
 app.include_router(tasks_router)
 app.include_router(fleet_router)
+app.include_router(research_router)
 
 web = Path(__file__).resolve().parents[1] / "web" / "dist"
 if (web / "index.html").is_file():

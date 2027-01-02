@@ -206,3 +206,64 @@ def test_enforced_gateway_and_suspension(fleet):
     fleet("agents/" + reg["agent"] + "/suspend", {}, a)
     assert fleet("runs", data, key)["state"] == "cancelled"
     assert start(fleet, key)[1]["state"] == "denied"
+
+
+def test_research_cohort_selection(fleet, monkeypatch):
+    from aegis_mesh.evaluation.connected import FEATURES
+
+    a = new_org(fleet)
+    b = new_org(fleet)
+    key = enroll(
+        fleet,
+        a,
+        "observe",
+        access="allow",
+        verification="independent",
+        contract={"kind": "exact"},
+    )["token"]
+    judge = fleet("members", dict(role="verifier", label="validator"), a)["token"]
+    groups = {}
+    for result in ("PASSED", "FAILED", None):
+        data, run = start(fleet, key)
+        groups[data["trace"]] = "c" * 64
+        path = "runs/" + data["id"]
+        fleet(
+            path + "/finish",
+            dict(
+                binding=data["binding"],
+                usage=dict(milliseconds=2, success=True, tokens=123),
+            ),
+            key,
+        )
+        if result:
+            fleet(
+                path + "/verify",
+                dict(
+                    evidence=secrets.token_hex(32),
+                    result=result,
+                    contract={"kind": "exact"},
+                ),
+                judge,
+            )
+    body = {"families": groups}
+    path = "research/export"
+    monkeypatch.delenv("MESH_GROUP_KEY", raising=False)
+    fleet(path, body, a, 503)
+    monkeypatch.setenv("MESH_GROUP_KEY", secrets.token_hex(32))
+    fleet(path, body, b, 404)
+    fleet(path, body, key, 403)
+    first = fleet(path, body, a)
+    assert first == fleet(path, body, a)
+    assert first["excluded"] == {"unresolved": 1}
+    rows = first["samples"]
+    assert sorted(row["failed"] for row in rows) == [0, 1]
+    assert (
+        rows[0]["group"] == rows[1]["group"]
+        and rows[0]["partition"] == rows[1]["partition"]
+    )
+    assert set(rows[0]["context"]) == set(FEATURES)
+    assert not any(trace in str(first) for trace in groups)
+    assert not any(
+        k in str(first)
+        for k in ("text_stats", "milliseconds", "tokens", "evidence", "binding")
+    )

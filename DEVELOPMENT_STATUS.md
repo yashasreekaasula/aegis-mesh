@@ -35,3 +35,7 @@ React, TypeScript, Tailwind utilities, React Flow and authenticated event-stream
 ## Independent verification checkpoint
 
 The SDK now builds as 0.3.0. A verifier credential retrieves the operation's original contract and submits an evidence reference. The client worker supports exact JSON, numeric tolerance and literal source inclusion in a bounded subprocess. Admins assign checks in Policies. These comparisons require independently obtained observations and trusted references. They do not establish the authenticity of those inputs or general factual correctness. The full local suite passed 93 tests, including revision retention and a separately authenticated failure verdict. The installed wheel ran a comparison. Chromium exercised assigning an absolute tolerance check. See [verifier usage](sdk/README.md).
+
+## Connected AEGIS-TRACE export
+
+The scoped research endpoint accepts an explicit trace-to-family manifest. It exports pseudonymous metadata, pre-action context, distinct comparison sources, deterministic grouped partitions, exclusion counts and a reproducibility checksum. 94 tests passed locally including cross-workspace rejection, missing-key handling, unresolved-outcome exclusion and stable grouping. See [study instructions](docs/research.md). A real client cohort and validation on new domains remain outstanding. Previous dashboard and verifier commits passed GitHub's container and Chromium checks.
