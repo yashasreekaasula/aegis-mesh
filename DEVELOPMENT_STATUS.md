@@ -47,3 +47,7 @@ The scoped research endpoint accepts an explicit trace-to-family manifest. It ex
 ## Beta recovery checkpoint
 
 The 95-test suite passed again with PostgreSQL and BFCL. The [recovery drill](docs/connected.md#recovery-drill) passed separately on PostgreSQL 16. Readiness now verifies the connected supervision schema. Startup supports an extracted release archive without Git metadata.
+
+## v0.1.0-beta.1 packaging
+
+A local rehearsal extracted the source ZIP, built and installed SDK 0.3.0, verified matching and mismatched evidence and checked SHA-256 digests. The release workflow requires a successful integration job and a designated push to the development branch. It verifies the published tag and downloaded assets. See [release notes](RELEASE_NOTES.md) for startup and limitations.

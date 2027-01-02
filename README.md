@@ -2,11 +2,11 @@
 
 **Supervise existing agents at the point where they request tools.** Register a runtime, connect its Python or REST boundary, and follow its activity in a React console. Start with passive observation. Require single-use approval for selected operations or let the trusted gateway run and verify supported tools.
 
-[Integration guide](sdk/README.md) · [Policy and API reference](docs/connected.md) · [Development status](DEVELOPMENT_STATUS.md) · [Research results](reports/selection.md) · [Calibration and ablations](reports/robustness.md) · [Experiments and model review](docs/research.md) · [Code and deployment notes](docs/operations.md)
+[Beta release notes](RELEASE_NOTES.md) · [Integration guide](sdk/README.md) · [Policy and API reference](docs/connected.md) · [Development status](DEVELOPMENT_STATUS.md) · [Research results](reports/selection.md) · [Calibration and ablations](reports/robustness.md) · [Experiments and model review](docs/research.md) · [Code and deployment notes](docs/operations.md)
 
 ## Run in GitHub Codespaces
 
-Create a fresh Codespace from `dev/aegis-core`. This keeps any uncommitted edits in other Codespaces intact. Use the repository root. The stack requires Git, Python 3, Docker and Docker Compose v2 with `--wait` support.
+Create a fresh Codespace from `dev/aegis-core`. This keeps any uncommitted edits in other Codespaces intact. Use the repository root. Alternatively extract the release ZIP. The stack requires Python 3, Docker and Docker Compose v2 with `--wait` support.
 
 ```bash
 bash scripts/local.sh up

@@ -44,3 +44,37 @@ jobs:
       - name: Stop the stack
         if: always()
         run: if test -f private/local.env; then bash scripts/local.sh down; fi
+
+  beta:
+    needs: check
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'yashasreekaasula/aegis-mesh' &&
+      github.ref == 'refs/heads/dev/aegis-core' &&
+      github.event.head_commit.message == 'release: publish v0.1.0-beta.1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Package source and test the installed SDK
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/pack"
+          PATH="$RUNNER_TEMP/pack/bin:$PATH" bash scripts/package-beta.sh "$RUNNER_TEMP/release"
+      - name: Publish and verify GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=v0.1.0-beta.1
+          gh release create "$tag" "$RUNNER_TEMP/release/"* --target "$GITHUB_SHA" --title "AEGIS-MESH $tag" --notes-file RELEASE_NOTES.md --prerelease
+          gh release view "$tag" --json url,isPrerelease,assets --jq '{url,isPrerelease,assets:[.assets[].name]}'
+          test "$(gh release view "$tag" --json isPrerelease --jq .isPrerelease)" = true
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          gh release download "$tag" --dir "$RUNNER_TEMP/verify"
+          cd "$RUNNER_TEMP/verify"
+          cmp SHA256SUMS "$RUNNER_TEMP/release/SHA256SUMS"
+          sha256sum -c SHA256SUMS
