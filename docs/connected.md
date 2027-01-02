@@ -48,3 +48,16 @@ For proposal binding, follow the exact compact sorted-key JSON serialization in 
 The stream refreshes from PostgreSQL every two seconds and reconnects each minute. Credentials are rechecked on refresh. Results include up to 200 operations with pending requests prioritized and 100 audit entries. Counts, graph links, risk bands, time filters and export reflect that bounded window. Unreported cost and tokens stay unknown. This is not an accounting system. Event delivery can be lost during outages. Investigate stale running operations against the external system before retrying.
 
 Use a disposable database and the commands in [the local guide](operations.md) for unit and integration tests. The browser test creates an isolated workspace and credentials and exercises the deployed containers in CI. Never run it against a shared environment. Install the SDK and Playwright 1.62.0, set BROWSER_BIN to a Chromium executable, set MESH_OPERATOR_TOKEN for the disposable instance and run `AEGIS_DISPOSABLE_STACK=1 python tests/browser/connected.py`. It checks heartbeat, two linked runtimes, the approval barrier, a policy revision and mobile layout. This test is separate from performance benchmarks.
+
+## Recovery drill
+
+In a disposable Linux checkout with the development dependencies synced, run as a non-root user with PostgreSQL 16 server and client binaries on PATH.
+
+```bash
+uv sync --locked --group dev
+PATH="/usr/lib/postgresql/16/bin:$PATH" bash tests/recovery/drill.sh
+```
+
+The drill creates two temporary loopback clusters and generates its own credentials. It verifies that readiness fails before migration and during an outage, authorization stops during the outage, a pending proposal survives a restart, and a completed operation's audit history and spent grant survive a dump and restore. The final message ends with `Consumed grant rejected.`
+
+A restored snapshot can predate an external action. Keep execution paused after a real restore, reconcile external effects, invalidate stale grants and rotate credentials before reconnecting runtimes. This drill does not replay client callbacks or establish exactly-once execution outside the gateway.

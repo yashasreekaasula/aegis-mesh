@@ -35,7 +35,7 @@ app = FastAPI(
         "Adaptive, Explainable and Risk-Aware "
         "Multi-Agent Governance Platform"
     ),
-    version="0.1.0",
+    version="0.1.0-beta.1",
     lifespan=lifespan,
 )
 

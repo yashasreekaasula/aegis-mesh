@@ -1,6 +1,6 @@
 # AEGIS-MESH development checkpoint
 
-Development branch `dev/aegis-core`. No merge to main, package publication or AWS deployment.
+Development branch `dev/aegis-core`. No merge to main, PyPI publication or AWS deployment.
 
 ## Verified implementation units
 
@@ -28,9 +28,9 @@ React, TypeScript, Tailwind utilities, React Flow and authenticated event-stream
 - Connected agent discovery, native framework adapters, durable delivery and full OpenTelemetry support.
 - Hierarchical policy groups, YAML, data boundaries, enforceable monetary and token reservations, escalation and recovery across restarts.
 - Isolated verification connectors, external truth sources, client-defined checks and explicit reconciliation of real-world outcomes.
-- Calibrated ARAAS for connected traffic, leakage-controlled AEGIS-TRACE export and benchmark replication beyond the limited BFCL pilot. External dataset access and licenses must be checked before use.
-- Enterprise SSO, tenant database defenses, retention controls, tamper evidence, production secrets, backup restore and load testing. Snapshots currently show up to 200 operations and 100 administrative events.
-- Deployment configurations, rollback and cost monitoring. Cloud resources, paid services, public package and production deployment remain disabled.
+- Calibrated ARAAS for connected traffic, independent review of trace grouping and benchmark replication beyond the limited BFCL pilot. External dataset access and licenses must be checked before use.
+- Enterprise SSO, tenant database defenses, retention controls, tamper evidence, production secrets, production recovery and load testing. Snapshots currently show up to 200 operations and 100 administrative events.
+- Deployment configurations, rollback and cost monitoring. Cloud resources, paid services, PyPI publishing and production deployment remain disabled.
 
 ## Independent verification checkpoint
 
@@ -43,3 +43,7 @@ The scoped research endpoint accepts an explicit trace-to-family manifest. It ex
 ## BFCL follow-up and current validation
 
 95 tests passed locally with isolated PostgreSQL and the original pinned BFCL wheel. The React production build and separate Chromium regression passed, including the local research view, live approval, linked SDK calls, a policy revision and mobile layout. The [BFCL follow-up](reports/robustness.md) reproduced byte-for-byte on two runs. It compares a matched-budget randomized policy, fixed margin, sigmoid calibration and five ablations on the existing inspected split. The simple margin rule scored 192/200 with 48 checks compared with 191/200 and 49 checks for adaptive selection. This is exploratory. There is no model promotion or production validation.
+
+## Beta recovery checkpoint
+
+The 95-test suite passed again with PostgreSQL and BFCL. The [recovery drill](docs/connected.md#recovery-drill) passed separately on PostgreSQL 16. Readiness now verifies the connected supervision schema. Startup supports an extracted release archive without Git metadata.

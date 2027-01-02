@@ -22,7 +22,12 @@ fi
 if ! grep -q '^MESH_GROUP_KEY=' private/local.env; then
     python3 -c 'import secrets; print("MESH_GROUP_KEY="+secrets.token_hex(32))' >> private/local.env
 fi
-export MESH_VERSION=$(git rev-parse --short HEAD)
+# Release archives work without a Git repository.
+MESH_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' pyproject.toml | head -n 1)
+if [[ -d .git || -f .git ]]; then
+    MESH_VERSION="$MESH_VERSION+$(git rev-parse --short HEAD)"
+fi
+export MESH_VERSION
 case "${1:-up}" in
     up) docker compose --env-file private/local.env up --build -d --wait
         python3 scripts/check_stack.py

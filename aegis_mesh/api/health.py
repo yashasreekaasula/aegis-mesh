@@ -43,6 +43,10 @@ def ready(
             with connect() as db:
                 db.execute("SELECT execution_id FROM executions LIMIT 0")
                 db.execute("SELECT step FROM agent_traces LIMIT 0")
+                db.execute("""SELECT c.id, o.org, a.revision, p.digest, v.rules,
+                    f.seq, s.verification, r.decision FROM checkpoints c,
+                    organizations o, connected_agents a, principals p,
+                    policy_versions v, fleet_events f, spans s, review_votes r LIMIT 0""")
     except (Halt, psycopg.Error):
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
         return {"status": "not_ready"}
