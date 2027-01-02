@@ -335,3 +335,42 @@ def snapshot(s: Auth):
             "SELECT * FROM fleet_events WHERE org=%s ORDER BY seq DESC LIMIT 100"
         ),
     )
+
+
+@router.get("/stream")
+def stream(request: Request, s: Auth):
+    """Reconnect periodically. Never retain a database transaction while streaming."""
+    import asyncio
+    from contextlib import contextmanager
+    from fastapi.responses import StreamingResponse
+    from fastapi.concurrency import run_in_threadpool
+    from fastapi.encoders import jsonable_encoder
+    import json
+
+    s.require("admin", "reviewer", "auditor", "verifier")
+
+    def read():
+        with contextmanager(session)(request) as scoped:
+            # Check credentials on each refresh, including after rotation.
+            return json.dumps(jsonable_encoder(snapshot(scoped)), separators=(",", ":"))
+
+    async def events():
+        previous = None
+        for _ in range(30):
+            if await request.is_disconnected():
+                return
+            try:
+                data = await run_in_threadpool(read)
+            except (HTTPException, psycopg.Error, Halt):
+                yield "event: unavailable\ndata: {}\n\n"
+                return
+            if data != previous:
+                yield f"data: {data}\n\n"
+            else:
+                yield ": heartbeat\n\n"
+            previous = data
+            await asyncio.sleep(2)
+
+    return StreamingResponse(
+        events(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"}
+    )

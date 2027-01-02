@@ -1,3 +1,4 @@
+import Fleet, { loadFleet } from "./Fleet";
 import React, { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -99,7 +100,7 @@ function Badge({ state }) {
     </span>
   );
 }
-function Mark() {
+export function Mark() {
   return (
     <div className="brand">
       <svg
@@ -153,22 +154,40 @@ function App() {
     setBusy(true);
     setError("");
     try {
-      const initial = await request(key, "supervision");
-      const tools = await request(key, "tools");
-      enter({ token: key, initial, tools });
+      enter({ token: key, initial: await loadFleet(key) });
     } catch (e) {
       setError(e.message);
     } finally {
       setBusy(false);
     }
   }
-  if (session) return <Console {...session} leave={() => enter(null)} />;
+  if (session)
+    return (
+      <Fleet
+        {...session}
+        leave={() => enter(null)}
+        mark={<Mark />}
+        lab={async (back) => {
+          const initial = await request(session.token, "supervision");
+          const tools = await request(session.token, "tools");
+          return (
+            <Console
+              initial={initial}
+              tools={tools}
+              token={session.token}
+              leave={() => enter(null)}
+              back={back}
+            />
+          );
+        }}
+      />
+    );
   return (
     <div className="login">
       <div>
         <Mark />
         <div className="auth">
-          <div className="eyebrow">LOCAL WORKSPACE</div>
+          <div className="eyebrow">SECURE WORKSPACE</div>
           <h1>Agent supervision</h1>
           <p>
             Review tool requests, follow agent decisions and inspect execution
@@ -180,7 +199,7 @@ function App() {
               <input
                 name="token"
                 type="password"
-                placeholder="Operator or auditor token"
+                placeholder="Workspace access token"
                 required
                 autoComplete="off"
               />
@@ -199,7 +218,7 @@ function App() {
   );
 }
 
-function Console({ token, initial, tools, leave }) {
+export function Console({ token, initial, tools, leave, back }) {
   const [data, set] = useState(initial),
     [page, nav] = useState(0),
     [panel, show] = useState(""),
@@ -316,6 +335,10 @@ function Console({ token, initial, tools, leave }) {
           </React.Fragment>
         ))}
         <div className="spacer" />
+        <button onClick={back}>
+          <Layers3 />
+          Connected agents
+        </button>
         <button onClick={() => show("connect")}>
           <Plug />
           Connect agent

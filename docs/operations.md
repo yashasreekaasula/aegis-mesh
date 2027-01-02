@@ -1,4 +1,6 @@
-# Operator guide
+# Local lab operator guide
+
+For the default connected-agent console see [v2 operations](connected.md). These instructions cover the retained v1 lab.
 
 ## Components and boundaries
 

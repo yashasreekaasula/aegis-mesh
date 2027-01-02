@@ -33,6 +33,14 @@ jobs:
           .venv/bin/python -m pytest -q
       - name: Exercise the containers together
         run: bash scripts/local.sh up
+      - name: Exercise workspace onboarding and live supervision in Chromium
+        run: |
+          "$RUNNER_TEMP/tools/bin/pip" install playwright==1.62.0 ./sdk
+          export BROWSER_BIN=$(command -v google-chrome)
+          test -x "$BROWSER_BIN"
+          export MESH_OPERATOR_TOKEN=$(sed -n 's/^MESH_OPERATOR_TOKEN=//p' private/local.env)
+          echo "::add-mask::$MESH_OPERATOR_TOKEN"
+          AEGIS_DISPOSABLE_STACK=1 "$RUNNER_TEMP/tools/bin/python" tests/browser/connected.py
       - name: Stop the stack
         if: always()
         run: if test -f private/local.env; then bash scripts/local.sh down; fi

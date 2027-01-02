@@ -18,3 +18,16 @@ Tenant predicates and composite keys protect the new v2 records at the applicati
 ## SDK 0.2.0
 
 83 local tests passed with PostgreSQL, an actual Uvicorn socket and a nested async LangGraph invocation. The wheel built, installed into a clean target and imported. See [SDK guide](sdk/README.md). Pending work includes automatic discovery, durable delivery, native framework adapters, distributed propagation standards and a public package release.
+
+## Connected console
+
+React, TypeScript, Tailwind utilities, React Flow and authenticated event-stream snapshots power the default console. The v1 workflow and BFCL results remain under Local lab & research. Operators can bootstrap a workspace and issue member and agent keys. Workspace admins can simulate, revise and restore policies, rotate credentials and suspend agents. The browser regression ran on disposable PostgreSQL, FastAPI and Chromium at 1440 and 390 pixels. Two SDK runtimes shared a trace. Approval paused the callback and both unverified outcomes stayed inconclusive. The full local Python suite passed 83 tests. CI now includes a browser step.
+
+## Remaining scope
+
+- Connected agent discovery, native framework adapters, durable delivery and full OpenTelemetry support.
+- Hierarchical policy groups, YAML, data boundaries, enforceable monetary and token reservations, escalation and recovery across restarts.
+- Isolated verification connectors, external truth sources, client-defined checks and explicit reconciliation of real-world outcomes.
+- Calibrated ARAAS for connected traffic, leakage-controlled AEGIS-TRACE export and benchmark replication beyond the limited BFCL pilot. External dataset access and licenses must be checked before use.
+- Enterprise SSO, tenant database defenses, retention controls, tamper evidence, production secrets, backup restore and load testing. Snapshots currently show up to 200 operations and 100 administrative events.
+- Deployment configurations, rollback and cost monitoring. Cloud resources, paid services, public package and production deployment remain disabled.

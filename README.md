@@ -1,8 +1,8 @@
 # AEGIS-MESH
 
-**Supervise agent actions before they run.** A React console shows the active LangGraph route, the tool an agent is requesting, the policy that paused it and a countdown. An operator can approve once or deny. PostgreSQL keeps a metadata trail of the decision and the separate output verification. A Python client can also submit requests from another local agent.
+**Supervise existing agents at the point where they request tools.** Register a runtime, connect its Python or REST boundary, and follow its activity in a React console. Start with passive observation. Require single-use approval for selected operations or let the trusted gateway run and verify supported tools.
 
-[Research results](reports/selection.md) · [Experiments and model review](docs/research.md) · [Code and deployment notes](docs/operations.md)
+[Integration guide](sdk/README.md) · [Policy and API reference](docs/connected.md) · [Development status](DEVELOPMENT_STATUS.md) · [Research results](reports/selection.md) · [Experiments and model review](docs/research.md) · [Code and deployment notes](docs/operations.md)
 
 ## Run in GitHub Codespaces
 
@@ -16,9 +16,12 @@ The startup script generates local credentials, builds the images, migrates the 
 
 1. Open **Ports → 8000** with visibility set to **Private**. Both the console and API use this port.
 2. From the ignored file `private/local.env`, copy only the value after `MESH_OPERATOR_TOKEN=` into the access token field. Never share the file or the token.
-3. Select **New run**. Supply your goal and data, select up to three operations and leave **Require approval before each tool call** selected. Each later operation consumes the preceding result.
-4. Follow **Agent flow**. Select **Approve** or **Deny**, then confirm. Approving releases one tool invocation. Denying stops the run. Requests expire after three minutes.
-5. Select the run ID in **Executions** to see the timeline and export metadata. Checked output is visible only in the tab that submitted the run while that session is open. **Connect agent** explains how to supervise an existing local Python function.
+3. For a separate workspace, select **Access → Create workspace**. Save the new admin key securely, sign out and sign in with that key. The local operator is reserved for bootstrap and the existing local lab.
+4. Select **Connect agent**. Enter the runtime name and exact operation name. Start in **observe** mode. Save the agent key when it is displayed. Issue separate keys for reviewers and verifiers under **Access**.
+5. Install the SDK in the runtime environment with `python -m pip install ./sdk` from this checkout. Follow the [Python instructions](sdk/README.md) to attach a real function. A new registration stays unconnected until the runtime sends data.
+6. Inspect **Live supervision** and **Dependencies**. Check **Policies** before changing modes. A passive wrapper cannot enforce a new policy until the client is reconfigured. Test with a non-sensitive workflow before granting access to tools.
+
+The prior built-in workflow UI and benchmark results are under **Local lab & research**, available to local operator and auditor credentials. No v1 data is copied into enterprise workspaces.
 
 ```bash
 bash scripts/local.sh status
@@ -27,7 +30,32 @@ bash scripts/local.sh down
 
 Stopping preserves the database volume. Keep the local environment file paired with that volume. The Compose configuration has no AWS credentials, cloud calls or public deployment. Codespaces itself can consume your GitHub allowance. Stop it after use.
 
-## How data moves
+## Connected agents
+
+```mermaid
+flowchart TD
+    Client[Existing runtime] --> SDK[SDK or REST adapter]
+    SDK --> Policy{Policy decision}
+    Policy -->|Observe| Log[(Scoped PostgreSQL journal)]
+    Policy -->|Prohibit| Block[Reject]
+    Policy -->|Review| Queue[One or two credential votes]
+    Queue -->|Approve| Grant[One-use authorization]
+    Queue -->|Reject or expire| Block
+    Policy -->|Permit| Grant
+    Grant --> Cooperative[Client callback]
+    Grant --> Gateway[Bounded server tool]
+    Cooperative --> Report[Reported outcome]
+    Report --> Log
+    Report --> Evidence[Separate verifier]
+    Gateway --> Check[Independent calculation]
+    Evidence --> Log
+    Check --> Log
+    Log --> Console[Workspace event stream]
+```
+
+The gateway exclusively controls its own tool calls. A wrapper is cooperative. A successful return cannot establish the correctness of external side effects. Scores shown in connected workspaces are rule points. The research models remain separate.
+
+## Local lab
 
 ```mermaid
 flowchart TD

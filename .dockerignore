@@ -19,3 +19,6 @@
 !web/src/*.css
 web/dist/
 web/node_modules/
+!web/src/*.tsx
+!web/vite.config.ts
+!web/tsconfig.json

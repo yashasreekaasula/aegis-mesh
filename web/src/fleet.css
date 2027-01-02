@@ -1,0 +1,338 @@
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "./Fleet.tsx";
+.fleet {
+  min-height: 100dvh;
+  background: #f5f7fb;
+  --surface: white;
+  --pale: #f5f8fc;
+  --ink: #162337;
+  color: var(--ink);
+}
+.fleet .workspace {
+  min-width: 0;
+}
+.fleet aside button {
+  min-height: 37px;
+  font-size: 13px;
+}
+.fleet aside .brand {
+  height: 70px;
+}
+.fleet .navlabel {
+  margin: 17px 14px 7px;
+}
+.fleet .org,
+.fleet .identity small {
+  max-width: 140px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fleet .org {
+  max-width: 225px;
+}
+.fleet .heading .primary {
+  white-space: nowrap;
+}
+.fleet .bar {
+  margin: 0 0 18px;
+}
+.bar input {
+  max-width: 410px;
+}
+.bar select {
+  width: 155px;
+}
+.fleet .net {
+  height: 265px;
+  position: relative;
+  background: var(--pale);
+  border-block: 1px solid var(--line);
+}
+.fleet main > .map .net {
+  height: max(460px, 58dvh);
+}
+.fleet .react-flow__node-default {
+  background: var(--surface);
+  color: var(--ink);
+  padding: 14px;
+  width: 166px;
+  border-radius: 11px;
+  border: 1px solid #74c3b5;
+  box-shadow: 0 5px 14px #0b464e12;
+  cursor: pointer;
+}
+.fleet .react-flow__node-default strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.fleet .react-flow__node-default strong svg {
+  color: var(--accent);
+}
+.fleet .react-flow__node-default small {
+  display: block;
+  font-size: 11px;
+  text-align: left;
+  margin: 5px 0 0 26px;
+}
+.fleet .react-flow__handle {
+  background: #279885;
+}
+.fleet .react-flow__edges svg {
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+section.table {
+  display: block;
+  width: 100%;
+}
+.fleet.night .empty {
+  color: var(--muted);
+}
+.fleet.night .live i {
+  color: var(--accent);
+  box-shadow: 0 0 0 4px #194942;
+}
+@media (max-width: 640px) {
+  .fleet td:nth-child(2),
+  .fleet th:nth-child(2) {
+    display: table-cell;
+  }
+  .fleet td:nth-child(4),
+  .fleet th:nth-child(4) {
+    display: none;
+  }
+}
+.fleet .react-flow__controls button {
+  color: #2a3c51;
+}
+.fleet .foot {
+  padding: 14px 20px;
+}
+.fleet .item {
+  width: 100%;
+  padding: 17px 20px;
+  justify-content: flex-start;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.fleet .item:hover {
+  background: var(--pale);
+}
+.fleet .item small,
+.fleet .line small {
+  display: block;
+  margin-top: 4px;
+}
+.fleet .item > svg,
+.fleet .item .badge,
+.fleet .pad .row .badge {
+  margin-left: auto;
+}
+.fleet .gap {
+  height: 18px;
+}
+.fleet .details {
+  color: var(--accent);
+  justify-content: flex-start;
+  margin-top: 20px;
+  font-size: 13px;
+}
+.fleet .band {
+  width: 100%;
+  margin-top: 15px;
+  gap: 14px;
+  font-size: 12px;
+}
+.fleet .band code {
+  width: 54px;
+  text-align: left;
+}
+.fleet .band span {
+  flex: 1;
+  height: 13px;
+  border-radius: 4px;
+  background: var(--pale);
+  overflow: hidden;
+}
+.fleet .band b {
+  display: block;
+  height: 100%;
+  background: #17a38f;
+}
+.fleet .band:nth-last-child(-n + 2) b {
+  background: #d67a26;
+}
+.fleet .facts div {
+  gap: 12px;
+}
+.fleet .facts strong {
+  text-align: right;
+}
+.fleet .facts,
+.fleet h1,
+.fleet h2,
+.fleet .line {
+  overflow-wrap: anywhere;
+}
+.fleet .muted {
+  color: #52637d;
+  background: #edf1f8;
+}
+.fleet .pad .row h2 {
+  min-width: 0;
+}
+.fleet .step label,
+.fleet .row label {
+  flex: 1;
+  min-width: 0;
+}
+.fleet .row label select {
+  min-width: 0;
+}
+.fleet dialog {
+  width: 505px;
+}
+.fleet dialog .actions,
+.fleet dialog label {
+  margin-top: 15px;
+}
+.fleet dialog .step label,
+.fleet dialog form > label {
+  margin-top: 0;
+}
+.fleet dialog .step .row {
+  justify-content: space-between;
+}
+.fleet dialog .step {
+  background: var(--pale);
+}
+.fleet dialog .line {
+  padding: 13px 0;
+}
+.fleet .guide h2 {
+  margin: 26px 0 10px;
+}
+.fleet .guide p {
+  margin: 9px 0;
+}
+.fleet .guide pre {
+  margin: 14px 0;
+}
+.fleet .welcome {
+  display: flex;
+  align-items: center;
+  position: relative;
+  background: linear-gradient(115deg, #122843 0%, #123c4d 60%, #065b58 100%);
+  margin-bottom: 20px;
+  color: white;
+  padding: 30px 36px;
+  border: 0;
+}
+.fleet .welcome h2 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.75px;
+}
+.fleet .welcome .eyebrow,
+.fleet .welcome button {
+  color: #73ebd2;
+}
+.fleet .welcome p {
+  max-width: 460px;
+  margin-top: 10px;
+  color: #d0dfe8;
+}
+.fleet .welcome button {
+  font-size: 13px;
+  margin-top: 20px;
+}
+.fleet .welcomeArt {
+  position: absolute;
+  right: 0;
+  width: 43%;
+  height: 100%;
+  background: radial-gradient(#d2f9f94a 1px, transparent 1.3px) 0 0 / 15px 15px;
+  mask-image: linear-gradient(90deg, transparent, #000 44%);
+  display: grid;
+  place-items: center;
+}
+.fleet .welcomeArt svg {
+  height: 96px;
+  width: 96px;
+  color: #78efd1;
+  stroke-width: 1.25;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 24px #59dbc5);
+}
+.fleet.night {
+  --surface: #152539;
+  --pale: #0e1b2a;
+  --ink: #e4edf9;
+  --muted: #acbad0;
+  --line: #2a3c53;
+  --accent: #61e1c7;
+  background: #0b1726;
+  color-scheme: dark;
+}
+.night :is(section, header, dialog, input, textarea, select, .metrics button) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.night .primary {
+  color: #093e38;
+  background: #61e1c7;
+}
+.night :is(.metrics strong, .facts strong, header strong, td, th, pre, .live) {
+  color: var(--ink);
+}
+.night :is(th, pre, tr:hover) {
+  background: var(--pale);
+}
+.night :is(td, th, .title, .line, .actions button) {
+  border-color: var(--line);
+}
+.night .error {
+  color: #ffafae;
+}
+@media (max-width: 810px) {
+  .fleet .welcomeArt {
+    opacity: 0.2;
+  }
+  .fleet .welcome {
+    padding: 24px;
+  }
+  .fleet .org,
+  .fleet header > svg {
+    display: none;
+  }
+  .fleet .bar select {
+    max-width: 120px;
+  }
+  .fleet .heading {
+    flex-wrap: wrap;
+  }
+  .fleet .heading p {
+    max-width: 330px;
+  }
+  .fleet header {
+    gap: 6px;
+  }
+  .fleet .cards {
+    grid-template-columns: 1fr;
+  }
+  .fleet .item {
+    padding: 14px;
+  }
+  .fleet .heading button {
+    margin-top: 4px;
+  }
+}
