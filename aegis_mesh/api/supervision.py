@@ -81,4 +81,7 @@ def finish(identifier: UUID, payload: Outcome):
 @router.get("/research")
 def research():
     path = Path(__file__).resolve().parents[2] / "reports/selection.json"
-    return json.loads(path.read_text())
+    return {
+        **json.loads(path.read_text()),
+        "follow_up": json.loads(path.with_name("robustness.json").read_text()),
+    }

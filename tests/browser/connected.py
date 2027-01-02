@@ -44,6 +44,10 @@ def check():
             return credential()
 
         login(os.environ["MESH_OPERATOR_TOKEN"])
+        click("Local lab & research")
+        click("Research")
+        page.get_by_text("SHAP contributions", exact=True).wait_for()
+        click("Connected agents")
         click("Access")
         click("Create workspace")
         page.get_by_label("Workspace name").fill("Test " + uuid4().hex[:8])

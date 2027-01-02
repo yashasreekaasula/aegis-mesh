@@ -7,6 +7,7 @@
 !aegis_mesh/database/schema.sql
 !reports/
 !reports/selection.json
+!reports/robustness.json
 **/__pycache__/
 **/*.pyc
 **/.env*

@@ -39,3 +39,7 @@ The SDK now builds as 0.3.0. A verifier credential retrieves the operation's ori
 ## Connected AEGIS-TRACE export
 
 The scoped research endpoint accepts an explicit trace-to-family manifest. It exports pseudonymous metadata, pre-action context, distinct comparison sources, deterministic grouped partitions, exclusion counts and a reproducibility checksum. 94 tests passed locally including cross-workspace rejection, missing-key handling, unresolved-outcome exclusion and stable grouping. See [study instructions](docs/research.md). A real client cohort and validation on new domains remain outstanding. Previous dashboard and verifier commits passed GitHub's container and Chromium checks.
+
+## BFCL follow-up and current validation
+
+95 tests passed locally with isolated PostgreSQL and the original pinned BFCL wheel. The React production build and separate Chromium regression passed, including the local research view, live approval, linked SDK calls, a policy revision and mobile layout. The [BFCL follow-up](reports/robustness.md) reproduced byte-for-byte on two runs. It compares a matched-budget randomized policy, fixed margin, sigmoid calibration and five ablations on the existing inspected split. The simple margin rule scored 192/200 with 48 checks compared with 191/200 and 49 checks for adaptive selection. This is exploratory. There is no model promotion or production validation.

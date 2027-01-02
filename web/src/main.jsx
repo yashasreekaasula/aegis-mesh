@@ -559,27 +559,7 @@ export function Console({ token, initial, tools, leave, back }) {
               </p>
             </section>
           )}
-          {page === 5 && report && (
-            <section className="pad">
-              <h2>{report.scope}</h2>
-              <p>
-                Held out · {report.split.test.n} tasks across{" "}
-                {report.split.test.groups} groups
-              </p>
-              {Object.entries(report.policies).map(([name, value]) => (
-                <div className="line" key={name}>
-                  <strong>{name}</strong>
-                  <span>{value.correct} correct</span>
-                  <span>{value.checks} checks</span>
-                  <strong>{pct(value.correct / report.split.test.n)}</strong>
-                </div>
-              ))}
-              <p>
-                These results measure tool choice only. The tie rule matched
-                adaptive accuracy with fewer checks.
-              </p>
-            </section>
-          )}
+          {page === 5 && report && <Research report={report} />}
         </main>
       </div>
       {panel && (
@@ -1189,3 +1169,138 @@ function Connect({ data }) {
   );
 }
 createRoot(document.getElementById("root")).render(<App />);
+
+function Research({ report }) {
+  const { follow_up: study, first_test_explanation: ex } = report;
+  const [view, choose] = useState("policies");
+  const names = {
+    none: "No verification",
+    always: "Always verify",
+    ties: "Ties only",
+    fixed_margin: "Margin ≤ 0.05",
+    adaptive: "Adaptive",
+    validation_sigmoid: "Calibrated adaptive",
+  };
+  const largest = Math.max(...Object.values(ex.contributions).map(Math.abs));
+  return (
+    <>
+      <section className="pad">
+        <div className="row">
+          <FlaskConical />
+          <h2>{report.scope}</h2>
+        </div>
+        <p>
+          {study.test_n} tasks across {report.split.test.groups} groups. This
+          exploratory follow-up reuses an inspected test split. Checks count
+          second selections. No cloud cost or elapsed time was measured.
+        </p>
+        <label>
+          Compare
+          <select value={view} onChange={(e) => choose(e.target.value)}>
+            <option value="policies">Verification strategies</option>
+            <option value="ablations">Removed features</option>
+          </select>
+        </label>
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                {[
+                  view === "policies" ? "Strategy" : "Removed",
+                  "Correct",
+                  "Checks",
+                  "Missed errors",
+                  "Fixed",
+                  "Introduced",
+                ].map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(study[view]).map(([name, value]) => (
+                <tr key={name}>
+                  <td>{names[name] || nice(name)}</td>
+                  <td>{value.correct}</td>
+                  <td>{value.checks}</td>
+                  <td>{value.missed_errors}</td>
+                  <td>{value.fixed}</td>
+                  <td>{value.introduced}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Random checking at the same budget of {study.uniform_random.checks}{" "}
+          checks averaged {study.uniform_random.mean_correct} correct over{" "}
+          {study.uniform_random.repeats} draws. The tie rule matched adaptive
+          accuracy with fewer checks.
+        </p>
+      </section>
+      <div className="split" style={{ marginTop: 18 }}>
+        <section className="pad">
+          <h2>SHAP contributions</h2>
+          <p>
+            First test prediction · {report.selected}. The baseline error
+            probability was {(ex.baseline * 100).toFixed(2)}%. The model
+            assigned {(ex.probability * 100).toFixed(2)}% after observing the
+            features.
+          </p>
+          {Object.entries(ex.contributions)
+            .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+            .map(([k, v]) => (
+              <div key={k} className="line">
+                <code>{nice(k)}</code>
+                <span
+                  style={{
+                    width: "35%",
+                    background: "#f2f4fa",
+                    borderRadius: 4,
+                    marginLeft: "auto",
+                  }}
+                >
+                  <span
+                    style={{
+                      display: "block",
+                      background: v > 0 ? "#d77727" : "#008879",
+                      width: (Math.abs(v) * 100) / largest + "%",
+                      height: 9,
+                      borderRadius: 4,
+                    }}
+                  />
+                </span>
+                <strong>
+                  {v > 0 ? "+" : ""}
+                  {(100 * v).toFixed(2)} pp
+                </strong>
+              </div>
+            ))}
+          <small>
+            Signed changes in percentage points. These explain a benchmark
+            prediction only.
+          </small>
+        </section>
+        <section className="pad">
+          <h2>Calibration</h2>
+          <p>Lower scores are better for both measures.</p>
+          {Object.entries(study.reliability).map(([k, m]) => (
+            <div key={k}>
+              <strong>{nice(k)}</strong>
+              <div className="line">
+                Brier score<b>{m.brier.toFixed(4)}</b>
+              </div>
+              <div className="line">
+                Calibration error<b>{m.ece.toFixed(4)}</b>
+              </div>
+            </div>
+          ))}
+          <p>
+            Fitting a sigmoid on the validation data worsened both measures
+            here. The model stays offline.
+          </p>
+        </section>
+      </div>
+    </>
+  );
+}
