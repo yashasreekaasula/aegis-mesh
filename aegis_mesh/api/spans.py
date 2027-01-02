@@ -27,6 +27,7 @@ class Start(Proof):
     trace: HexID
     parent: HexID | None = None
     operation: Name
+    passive: bool = False
 
 
 class Usage(Strict):
@@ -125,6 +126,9 @@ def begin(body: Start, s: Auth):
     ):
         raise HTTPException(409, "unlinked_parent")
     decision = s.assess(a, body.operation)
+    if body.passive and decision["mode"] != "observe":
+        decision.update(state="denied", effect="deny")
+        decision["reasons"].append("passive_client_mismatch")
     if decision["mode"] == "enforce" and body.operation not in REGISTRY:
         decision.update(state="denied", effect="deny")
         decision["reasons"].append("gateway_unavailable")
